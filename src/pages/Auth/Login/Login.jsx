@@ -9,7 +9,7 @@ import useAuth from '../../../hooks/useAuth';
 const Login = () => {
 
   const { signInUser, setUser } = useAuth();
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm();
   const location = useLocation();
   const navigate = useNavigate();
   const [loginError, setLoginError] = useState("");
@@ -44,10 +44,47 @@ const Login = () => {
     }
   };
 
+  // Demo Login Handler
+  const handleDemoLogin = (email, password) => {
+    setValue('email', email);
+    setValue('password', password);
+  
+  };
+
   return (
     <div className="card bg-base-100 w-full mx-auto max-w-sm shrink-0 shadow-2xl">
       <h3 className="text-3xl text-center">Welcome back</h3>
       <p className='font-bold mt-6 text-center'>Please Login</p>
+
+      {/* Demo Login Section */}
+      <div className="px-8 mt-4">
+        <p className="text-xs font-semibold text-center text-gray-500 mb-2">
+          Quick Demo Login
+        </p>
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            onClick={() => handleDemoLogin('tasni@gmail.com', 'Tasni25@#')}
+            className="btn btn-xs btn-outline btn-primary"
+          >
+            Admin
+          </button>
+          <button
+            type="button"
+            onClick={() => handleDemoLogin('diana@gmail.com', 'Diana25@#')}
+            className="btn btn-xs btn-outline btn-secondary"
+          >
+            Moderator
+          </button>
+          <button
+            type="button"
+            onClick={() => handleDemoLogin('fahmi@gmail.com', 'Fahmi25@#')}
+            className="btn btn-xs btn-outline btn-accent"
+          >
+            Student
+          </button>
+        </div>
+      </div>
 
       <form className="card-body m-4" onSubmit={handleSubmit(handleLogin)}>
         <fieldset className="fieldset">

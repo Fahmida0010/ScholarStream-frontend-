@@ -67,40 +67,46 @@ const ManageUsers = () => {
 
       {/* ================= MOBILE CARD VIEW ================= */}
       <div className="grid gap-4 md:hidden">
-        {filtered.map((u) => (
-          <div
-            key={u._id}
-            /* bg-green-100 বদলে bg-base-100 ও বর্ডার যোগ করা হয়েছে */
-            className="bg-base-100 border border-base-300 p-4 rounded-xl shadow transition-colors duration-300"
-          >
-            <p className="font-semibold text-indigo-400">Name: {u.displayName}</p>
-            <p className="text-sm break-all opacity-80">Email: {u.email}</p>
-            <p className="mt-1">
-              Role: <span className="font-medium px-2 py-0.5 rounded bg-base-200">{u.role}</span>
-            </p>
+        {filtered.map((u) => {
+          const isAdmin = u.role?.toLowerCase() === "admin";
 
-            <div className="mt-3 space-y-2">
-              <select
-                className="p-2 border border-base-300 rounded w-full bg-base-200 text-base-content"
-                onChange={(e) =>
-                  handleRoleChange(u._id, e.target.value)
-                }
-              >
-                <option>Change Role</option>
-                <option value="student">Student</option>
-                <option value="moderator">Moderator</option>
-                <option value="admin">Admin</option>
-              </select>
+          return (
+            <div
+              key={u._id}
+              /* bg-green-100 বদলে bg-base-100 ও বর্ডার যোগ করা হয়েছে */
+              className="bg-base-100 border border-base-300 p-4 rounded-xl shadow transition-colors duration-300"
+            >
+              <p className="font-semibold text-indigo-400">Name: {u.displayName}</p>
+              <p className="text-sm break-all opacity-80">Email: {u.email}</p>
+              <p className="mt-1">
+                Role: <span className="font-medium px-2 py-0.5 rounded bg-base-200">{u.role}</span>
+              </p>
 
-              <Button
-                onClick={() => handleDeleteUser(u._id)}
-                className="w-full bg-red-500 text-white border-none"
-              >
-                Delete
-              </Button>
+              <div className="mt-3 space-y-2">
+                <select
+                  disabled={isAdmin}
+                  className="p-2 border border-base-300 rounded w-full bg-base-200 text-base-content disabled:opacity-50 disabled:cursor-not-allowed"
+                  onChange={(e) =>
+                    handleRoleChange(u._id, e.target.value)
+                  }
+                >
+                  <option>Change Role</option>
+                  <option value="student">Student</option>
+                  <option value="moderator">Moderator</option>
+                  <option value="admin">Admin</option>
+                </select>
+
+                <Button
+                  disabled={isAdmin}
+                  onClick={() => handleDeleteUser(u._id)}
+                  className="w-full bg-red-500 text-white border-none disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Delete
+                </Button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* ================= DESKTOP TABLE VIEW ================= */}
@@ -118,38 +124,44 @@ const ManageUsers = () => {
           </thead>
 
           <tbody className="divide-y divide-base-300">
-            {filtered.map((u) => (
-              <tr key={u._id} className="hover:bg-base-200 transition-colors">
-                <td className="p-4 font-medium">{u.displayName}</td>
-                <td className="p-4 break-all opacity-80">{u.email}</td>
-                <td className="p-4">
-                    <span className="capitalize">{u.role}</span>
-                </td>
+            {filtered.map((u) => {
+              const isAdmin = u.role?.toLowerCase() === "admin";
 
-                <td className="p-4">
-                  <select
-                    className="p-2 border border-base-300 rounded bg-base-100 text-base-content cursor-pointer focus:ring-1 focus:ring-indigo-500"
-                    onChange={(e) =>
-                      handleRoleChange(u._id, e.target.value)
-                    }
-                  >
-                    <option>Select</option>
-                    <option value="student">Student</option>
-                    <option value="moderator">Moderator</option>
-                    <option value="admin">Admin</option>
-                  </select>
-                </td>
+              return (
+                <tr key={u._id} className="hover:bg-base-200 transition-colors">
+                  <td className="p-4 font-medium">{u.displayName}</td>
+                  <td className="p-4 break-all opacity-80">{u.email}</td>
+                  <td className="p-4">
+                      <span className="capitalize">{u.role}</span>
+                  </td>
 
-                <td className="p-4">
-                  <Button
-                    onClick={() => handleDeleteUser(u._id)}
-                    className="bg-red-500 text-white hover:bg-red-600 transition-colors border-none"
-                  >
-                    Delete
-                  </Button>
-                </td>
-              </tr>
-            ))}
+                  <td className="p-4">
+                    <select
+                      disabled={isAdmin}
+                      className="p-2 border border-base-300 rounded bg-base-100 text-base-content cursor-pointer focus:ring-1 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                      onChange={(e) =>
+                        handleRoleChange(u._id, e.target.value)
+                      }
+                    >
+                      <option>Select</option>
+                      <option value="student">Student</option>
+                      <option value="moderator">Moderator</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </td>
+
+                  <td className="p-4">
+                    <Button
+                      disabled={isAdmin}
+                      onClick={() => handleDeleteUser(u._id)}
+                      className="bg-red-500 text-white hover:bg-red-600 transition-colors border-none disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Delete
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
