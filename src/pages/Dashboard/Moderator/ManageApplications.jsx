@@ -46,14 +46,14 @@ const ManageApplications = () => {
   };
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 lg:p-10 max-w-full mx-auto text-base-content">
-      <h2 className="text-2xl font-bold mb-6 text-center sm:text-left">
+    <div className="p-3 sm:p-6 md:p-8 lg:p-10 w-full max-w-full mx-auto text-base-content">
+      <h2 className="text-xl sm:text-2xl font-bold mb-5 sm:mb-6 text-center lg:text-left">
         Manage Applications
       </h2>
 
-      {/* DESKTOP & TABLET TABLE */}
-      <div className="hidden sm:block overflow-x-auto rounded-xl shadow-lg border border-base-300 bg-base-100">
-        <table className="min-w-full text-sm sm:text-base">
+      {/* DESKTOP TABLE */}
+      <div className="hidden lg:block overflow-x-auto rounded-xl shadow-lg border border-base-300 bg-base-100">
+        <table className="min-w-full text-sm xl:text-base">
           <thead className="bg-blue-500 text-white">
             <tr className="text-left">
               <th className="p-3">Name</th>
@@ -97,7 +97,7 @@ const ManageApplications = () => {
               applications.map((app) => (
                 <tr key={app._id} className="border-t border-base-300 hover:bg-base-200 transition-colors">
                   <td className="p-3">{app.userName}</td>
-                  <td className="p-3">{app.userEmail}</td>
+                  <td className="p-3 break-all">{app.userEmail}</td>
                   <td className="p-3">{app.universityName}</td>
                   <td className="p-3 capitalize">
                     <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
@@ -113,7 +113,7 @@ const ManageApplications = () => {
                       <span className="text-red-500 font-semibold">Unpaid</span>
                     )}
                   </td>
-                  <td className="p-3 flex items-center justify-center gap-2">
+                  <td className="p-3 flex items-center justify-center gap-2 flex-wrap">
                     <Button
                       onClick={() =>
                         navigate(`/dashboard/manage-details/${app._id}`)
@@ -152,20 +152,20 @@ const ManageApplications = () => {
         </table>
       </div>
 
-      {/* MOBILE CARDS */}
-      <div className="sm:hidden flex flex-col gap-4">
+      {/* MOBILE & TABLET CARDS */}
+      <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-4">
         {loading ? (
           Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="border border-base-300 p-4 rounded-lg shadow-sm bg-base-100 space-y-3 animate-pulse"
+              className="border border-base-300 p-4 rounded-xl shadow-sm bg-base-100 space-y-3 animate-pulse"
             >
               <div className="h-4 w-40 rounded bg-base-300"></div>
               <div className="h-4 w-52 rounded bg-base-300"></div>
               <div className="h-4 w-44 rounded bg-base-300"></div>
               <div className="h-4 w-28 rounded bg-base-300"></div>
               <div className="h-4 w-24 rounded bg-base-300"></div>
-              <div className="space-y-2 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                 <div className="h-9 w-full rounded bg-base-300"></div>
                 <div className="h-9 w-full rounded bg-base-300"></div>
                 <div className="h-9 w-full rounded bg-base-300"></div>
@@ -177,31 +177,41 @@ const ManageApplications = () => {
           applications.map((app) => (
             <div
               key={app._id}
-              className="border border-base-300 p-4 rounded-lg shadow-sm bg-base-100"
+              className="border border-base-300 p-4 rounded-xl shadow-sm bg-base-100 flex flex-col justify-between space-y-3"
             >
-              <p>
-                <strong>Name:</strong> {app.userName}
-              </p>
-              <p>
-                <strong>Email:</strong> {app.userEmail}
-              </p>
-              <p>
-                <strong>University:</strong> {app.universityName}
-              </p>
-              <p>
-                <strong>Status:</strong>{" "}
-                <span className="capitalize font-medium text-blue-500">{app.status}</span>
-              </p>
-              <p>
-                <strong>Payment:</strong>{" "}
-                {app.paymentStatus === "paid" ? (
-                  <span className="text-green-500 font-semibold">Paid</span>
-                ) : (
-                  <span className="text-red-500 font-semibold">Unpaid</span>
-                )}
-              </p>
+              <div className="space-y-1.5 text-sm sm:text-base">
+                <p>
+                  <strong>Name:</strong> {app.userName}
+                </p>
+                <p className="break-all">
+                  <strong>Email:</strong> {app.userEmail}
+                </p>
+                <p>
+                  <strong>University:</strong> {app.universityName}
+                </p>
+                <p className="flex items-center gap-2">
+                  <strong>Status:</strong>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${
+                      app.status === "completed"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-blue-100 text-blue-700"
+                    }`}
+                  >
+                    {app.status}
+                  </span>
+                </p>
+                <p>
+                  <strong>Payment:</strong>{" "}
+                  {app.paymentStatus === "paid" ? (
+                    <span className="text-green-500 font-semibold">Paid</span>
+                  ) : (
+                    <span className="text-red-500 font-semibold">Unpaid</span>
+                  )}
+                </p>
+              </div>
 
-              <div className="flex flex-col gap-2 mt-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                 <Button
                   onClick={() =>
                     navigate(`/dashboard/manage-details/${app._id}`)
@@ -217,7 +227,7 @@ const ManageApplications = () => {
                   Feedback
                 </Button>
                 <select
-                  className="border border-base-300 bg-base-100 p-2 rounded w-full capitalize outline-none"
+                  className="border border-base-300 bg-base-100 p-2 rounded w-full capitalize text-sm outline-none"
                   value={app.status}
                   onChange={(e) => updateStatus(app._id, e.target.value)}
                 >
