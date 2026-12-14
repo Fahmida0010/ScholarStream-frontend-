@@ -8,10 +8,19 @@ const ManageUsers = () => {
   const axiosSecure = useAxiosSecure();
   const [users, setUsers] = useState([]);
   const [filterRole, setFilterRole] = useState("all");
+  const [isLoading, setIsLoading] = useState(true);
 
   const fetchUsers = async () => {
-    const res = await axiosSecure(`${import.meta.env.VITE_API_URL}/users`);
-    setUsers(res.data);
+    setIsLoading(true);
+    try {
+      const res = await axiosSecure(`${import.meta.env.VITE_API_URL}/users`);
+      setUsers(Array.isArray(res.data) ? res.data : []);
+    } catch (error) {
+      console.log("API Error:", error);
+      setUsers([]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -67,46 +76,63 @@ const ManageUsers = () => {
 
       {/* ================= MOBILE CARD VIEW ================= */}
       <div className="grid gap-4 md:hidden">
-        {filtered.map((u) => {
-          const isAdmin = u.role?.toLowerCase() === "admin";
-
-          return (
+        {isLoading ? (
+          Array.from({ length: 4 }).map((_, index) => (
             <div
-              key={u._id}
-              /* bg-green-100 বদলে bg-base-100 ও বর্ডার যোগ করা হয়েছে */
-              className="bg-base-100 border border-base-300 p-4 rounded-xl shadow transition-colors duration-300"
+              key={index}
+              className="bg-base-100 border border-base-300 p-4 rounded-xl shadow space-y-3 animate-pulse"
             >
-              <p className="font-semibold text-indigo-400">Name: {u.displayName}</p>
-              <p className="text-sm break-all opacity-80">Email: {u.email}</p>
-              <p className="mt-1">
-                Role: <span className="font-medium px-2 py-0.5 rounded bg-base-200">{u.role}</span>
-              </p>
-
-              <div className="mt-3 space-y-2">
-                <select
-                  disabled={isAdmin}
-                  className="p-2 border border-base-300 rounded w-full bg-base-200 text-base-content disabled:opacity-50 disabled:cursor-not-allowed"
-                  onChange={(e) =>
-                    handleRoleChange(u._id, e.target.value)
-                  }
-                >
-                  <option>Change Role</option>
-                  <option value="student">Student</option>
-                  <option value="moderator">Moderator</option>
-                  <option value="admin">Admin</option>
-                </select>
-
-                <Button
-                  disabled={isAdmin}
-                  onClick={() => handleDeleteUser(u._id)}
-                  className="w-full bg-red-500 text-white border-none disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Delete
-                </Button>
+              <div className="h-4 w-36 rounded bg-base-300"></div>
+              <div className="h-4 w-52 rounded bg-base-300"></div>
+              <div className="h-5 w-24 rounded bg-base-300"></div>
+              <div className="pt-2 space-y-2">
+                <div className="h-9 w-full rounded bg-base-300"></div>
+                <div className="h-9 w-full rounded bg-base-300"></div>
               </div>
             </div>
-          );
-        })}
+          ))
+        ) : (
+          filtered.map((u) => {
+            const isAdmin = u.role?.toLowerCase() === "admin";
+
+            return (
+              <div
+                key={u._id}
+                /* bg-green-100 বদলে bg-base-100 ও বর্ডার যোগ করা হয়েছে */
+                className="bg-base-100 border border-base-300 p-4 rounded-xl shadow transition-colors duration-300"
+              >
+                <p className="font-semibold text-indigo-400">Name: {u.displayName}</p>
+                <p className="text-sm break-all opacity-80">Email: {u.email}</p>
+                <p className="mt-1">
+                  Role: <span className="font-medium px-2 py-0.5 rounded bg-base-200">{u.role}</span>
+                </p>
+
+                <div className="mt-3 space-y-2">
+                  <select
+                    disabled={isAdmin}
+                    className="p-2 border border-base-300 rounded w-full bg-base-200 text-base-content disabled:opacity-50 disabled:cursor-not-allowed"
+                    onChange={(e) =>
+                      handleRoleChange(u._id, e.target.value)
+                    }
+                  >
+                    <option>Change Role</option>
+                    <option value="student">Student</option>
+                    <option value="moderator">Moderator</option>
+                    <option value="admin">Admin</option>
+                  </select>
+
+                  <Button
+                    disabled={isAdmin}
+                    onClick={() => handleDeleteUser(u._id)}
+                    className="w-full bg-red-500 text-white border-none disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
 
       {/* ================= DESKTOP TABLE VIEW ================= */}
@@ -124,44 +150,66 @@ const ManageUsers = () => {
           </thead>
 
           <tbody className="divide-y divide-base-300">
-            {filtered.map((u) => {
-              const isAdmin = u.role?.toLowerCase() === "admin";
-
-              return (
-                <tr key={u._id} className="hover:bg-base-200 transition-colors">
-                  <td className="p-4 font-medium">{u.displayName}</td>
-                  <td className="p-4 break-all opacity-80">{u.email}</td>
+            {isLoading ? (
+              Array.from({ length: 5 }).map((_, index) => (
+                <tr key={index} className="animate-pulse">
                   <td className="p-4">
-                      <span className="capitalize">{u.role}</span>
+                    <div className="h-4 w-32 rounded bg-base-300"></div>
                   </td>
-
                   <td className="p-4">
-                    <select
-                      disabled={isAdmin}
-                      className="p-2 border border-base-300 rounded bg-base-100 text-base-content cursor-pointer focus:ring-1 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                      onChange={(e) =>
-                        handleRoleChange(u._id, e.target.value)
-                      }
-                    >
-                      <option>Select</option>
-                      <option value="student">Student</option>
-                      <option value="moderator">Moderator</option>
-                      <option value="admin">Admin</option>
-                    </select>
+                    <div className="h-4 w-48 rounded bg-base-300"></div>
                   </td>
-
                   <td className="p-4">
-                    <Button
-                      disabled={isAdmin}
-                      onClick={() => handleDeleteUser(u._id)}
-                      className="bg-red-500 text-white hover:bg-red-600 transition-colors border-none disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      Delete
-                    </Button>
+                    <div className="h-4 w-20 rounded bg-base-300"></div>
+                  </td>
+                  <td className="p-4">
+                    <div className="h-9 w-28 rounded bg-base-300"></div>
+                  </td>
+                  <td className="p-4">
+                    <div className="h-9 w-20 rounded bg-base-300"></div>
                   </td>
                 </tr>
-              );
-            })}
+              ))
+            ) : (
+              filtered.map((u) => {
+                const isAdmin = u.role?.toLowerCase() === "admin";
+
+                return (
+                  <tr key={u._id} className="hover:bg-base-200 transition-colors">
+                    <td className="p-4 font-medium">{u.displayName}</td>
+                    <td className="p-4 break-all opacity-80">{u.email}</td>
+                    <td className="p-4">
+                        <span className="capitalize">{u.role}</span>
+                    </td>
+
+                    <td className="p-4">
+                      <select
+                        disabled={isAdmin}
+                        className="p-2 border border-base-300 rounded bg-base-100 text-base-content cursor-pointer focus:ring-1 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                        onChange={(e) =>
+                          handleRoleChange(u._id, e.target.value)
+                        }
+                      >
+                        <option>Select</option>
+                        <option value="student">Student</option>
+                        <option value="moderator">Moderator</option>
+                        <option value="admin">Admin</option>
+                      </select>
+                    </td>
+
+                    <td className="p-4">
+                      <Button
+                        disabled={isAdmin}
+                        onClick={() => handleDeleteUser(u._id)}
+                        className="bg-red-500 text-white hover:bg-red-600 transition-colors border-none disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        Delete
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>

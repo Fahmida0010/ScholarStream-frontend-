@@ -10,6 +10,7 @@ const API = import.meta.env.VITE_API_URL;
 
 const MyApplications = () => {
   const [applications, setApplications] = useState([]);
+  const [isFetching, setIsFetching] = useState(true);
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const axiosSecure = useAxiosSecure();
@@ -18,12 +19,19 @@ const MyApplications = () => {
   useEffect(() => {
     if (!user?.email) return;
 
+    setIsFetching(true);
     axiosSecure
       .get(`${API}/myapplications?email=${user.email}`)
       .then((res) => {
-        setApplications(res.data);
+        setApplications(Array.isArray(res.data) ? res.data : []);
       })
-      .catch((err) => console.error("Fetch error:", err));
+      .catch((err) => {
+        console.error("Fetch error:", err);
+        setApplications([]);
+      })
+      .finally(() => {
+        setIsFetching(false);
+      });
   }, [user, axiosSecure]);
 
   // DELETE APPLICATION
@@ -91,7 +99,7 @@ const MyApplications = () => {
 
       {/* DESKTOP/TABLET */}
       <div className="hidden md:block overflow-x-auto rounded-xl shadow-lg border border-base-300">
-        {/* bg-blue-50 বদলে bg-base-100 করা হয়েছে ডার্ক মোডের জন্য */}
+        {/* bg-blue-50 বদলে bg-base-100 করা হয়েছে ডার্ক মোডের জন্য */}
         <table className="w-full bg-base-100 text-sm md:text-base">
           <thead className="bg-green-600 text-white">
             <tr>
@@ -106,7 +114,40 @@ const MyApplications = () => {
           </thead>
 
           <tbody className="divide-y divide-base-300">
-            {applications.length === 0 ? (
+            {isFetching ? (
+              Array.from({ length: 5 }).map((_, index) => (
+                <tr key={index} className="border-b border-base-300 animate-pulse">
+                  <td className="p-3">
+                    <div className="h-4 w-36 rounded bg-base-300"></div>
+                  </td>
+                  <td className="p-3">
+                    <div className="h-4 w-32 rounded bg-base-300"></div>
+                  </td>
+                  <td className="p-3">
+                    <div className="h-4 w-28 rounded bg-base-300"></div>
+                  </td>
+                  <td className="p-3">
+                    <div className="h-4 w-14 rounded bg-base-300"></div>
+                  </td>
+                  <td className="p-3">
+                    <div className="space-y-1">
+                      <div className="h-4 w-20 rounded bg-base-300"></div>
+                      <div className="h-3 w-14 rounded bg-base-300"></div>
+                    </div>
+                  </td>
+                  <td className="p-3">
+                    <div className="h-4 w-24 rounded bg-base-300"></div>
+                  </td>
+                  <td className="p-3">
+                    <div className="flex flex-wrap gap-2">
+                      <div className="h-8 w-16 rounded bg-base-300"></div>
+                      <div className="h-8 w-14 rounded bg-base-300"></div>
+                      <div className="h-8 w-16 rounded bg-base-300"></div>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            ) : applications.length === 0 ? (
               <tr>
                 <td
                   colSpan="7"
@@ -206,13 +247,31 @@ const MyApplications = () => {
 
       {/* MOBILE */}
       <div className="md:hidden space-y-4">
-        {applications.length === 0 ? (
+        {isFetching ? (
+          Array.from({ length: 4 }).map((_, index) => (
+            <div
+              key={index}
+              className="bg-base-100 border border-base-300 rounded-xl shadow-md p-4 space-y-3 animate-pulse"
+            >
+              <div className="h-5 w-44 rounded bg-base-300"></div>
+              <div className="h-4 w-48 rounded bg-base-300"></div>
+              <div className="h-4 w-40 rounded bg-base-300"></div>
+              <div className="h-4 w-24 rounded bg-base-300"></div>
+              <div className="h-4 w-32 rounded bg-base-300"></div>
+              <div className="h-4 w-36 rounded bg-base-300"></div>
+              <div className="space-y-2 pt-2">
+                <div className="h-9 w-full rounded bg-base-300"></div>
+                <div className="h-9 w-full rounded bg-base-300"></div>
+              </div>
+            </div>
+          ))
+        ) : applications.length === 0 ? (
           <p className="text-center text-base-content/60 font-semibold py-10">
             You didn't apply for any scholarship.
           </p>
         ) : (
           applications.map((app) => (
-            /* bg-white বদলে bg-base-100 এবং শ্যাডো ডার্ক মোড ফ্রেন্ডলি করা হয়েছে */
+            /* bg-white বদলে bg-base-100 এবং শ্যাডো ডার্ক মোড ফ্রেন্ডলি করা হয়েছে */
             <div
               key={app._id}
               className="bg-base-100 border border-base-300 rounded-xl shadow-md p-4 space-y-2"
